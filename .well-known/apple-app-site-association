@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["ADK9PRR7VP.com.ryanhall.planna"],
+        "components": [
+          { "/": "/e/*", "comment": "Event invites" },
+          { "/": "/e", "comment": "Event invites" }
+        ]
+      }
+    ]
+  }
+}

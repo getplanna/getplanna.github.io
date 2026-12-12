@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>You're invited · Planna</title>
+  <meta name="description" content="You've been invited to an event on Planna.">
+  <meta name="robots" content="noindex">
+  <!-- Link previews (Messages and others). The event itself is never sent to this site. -->
+  <meta property="og:title" content="You're invited 📅">
+  <meta property="og:description" content="Tap to see the event and add it to your day in Planna.">
+  <meta property="og:image" content="https://getplanna.app/icon.png">
+  <meta property="og:site_name" content="Planna">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .card { background: #fff; border: 1px solid #E3E8E6; border-radius: 16px; padding: 20px; margin: 20px 0; }
+    .title { font-size: 22px; font-weight: 700; color: #1D2B2F; margin: 0 0 12px; }
+    .row { display: flex; gap: 10px; margin: 6px 0; color: #3E4F53; white-space: pre-line; }
+    .row span:first-child { width: 22px; flex: none; text-align: center; }
+    .button { display: block; text-align: center; padding: 14px; border-radius: 14px; font-weight: 600; text-decoration: none; margin: 10px 0; }
+    .primary { background: #1E6F73; color: #fff; }
+    .secondary { background: #EAF3F2; color: #1E6F73; }
+    ul.actionables { padding-left: 0; list-style: none; margin: 8px 0 0; }
+    ul.actionables li::before { content: "○  "; color: #6B7A7D; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <header><img src="../icon.png" alt=""><span>Planna</span></header>
+
+  <section id="invite" hidden>
+    <h1>You're invited</h1>
+    <p id="from" class="muted"></p>
+    <div class="card">
+      <p class="title" id="title"></p>
+      <div class="row"><span>📅</span><span id="date"></span></div>
+      <div class="row"><span>🕒</span><span id="time"></span></div>
+      <div class="row" id="placeRow" hidden><span>📍</span><span id="place"></span></div>
+      <div class="row" id="noteRow" hidden><span>📝</span><span id="note"></span></div>
+      <div id="actionablesBox" hidden>
+        <p class="row" style="font-weight:600;margin-top:14px"><span>✅</span><span>Actionables</span></p>
+        <ul class="actionables" id="actionables"></ul>
+      </div>
+    </div>
+    <a class="button primary" id="open" href="#">Open in Planna</a>
+    <a class="button secondary" id="directions" href="#" hidden>Directions</a>
+    <a class="button secondary" id="store" href="../">Get Planna for iPhone</a>
+    <p class="muted">Don't have Planna yet? Get it, then tap the invite link again to add this to your day.</p>
+  </section>
+
+  <section id="broken" hidden>
+    <h1>This invite didn't come through</h1>
+    <p>The link may have been cut off. Ask for it to be sent again.</p>
+    <a class="button secondary" href="../">About Planna</a>
+  </section>
+
+  <footer>
+    <a href="../privacy.html">Privacy Policy</a> ·
+    Contact: <a href="mailto:getplanna@gmail.com">getplanna@gmail.com</a>
+  </footer>
+</main>
+<script>
+  // The event travels in the part of the link after "#", which browsers never send to a
+  // server. It's read and shown right here on the device; nothing is stored or tracked.
+  // Everything is shown with textContent, never as HTML.
+  const APP_STORE_URL = ""; // Set once Planna is on the App Store.
+
+  function decode(fragment) {
+    let base64 = fragment.replace(/-/g, "+").replace(/_/g, "/");
+    base64 += "=".repeat((4 - base64.length % 4) % 4);
+    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function show(id, text) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    return el;
+  }
+
+  try {
+    const fragment = location.hash.slice(1);
+    const e = decode(fragment);
+    if (typeof e.t !== "string" || typeof e.s !== "number" || typeof e.e !== "number") throw new Error("bad invite");
+    const start = new Date(e.s * 1000), end = new Date(e.e * 1000);
+
+    if (typeof e.f === "string") show("from", e.f + " invited you to this on Planna.");
+    show("title", e.t);
+    show("date", start.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }));
+    const time = { hour: "numeric", minute: "2-digit" };
+    show("time", start.toLocaleTimeString(undefined, time) + " – " + end.toLocaleTimeString(undefined, time));
+    if (typeof e.l === "string") {
+      show("place", [e.l, e.la].filter(x => typeof x === "string").join("\n"));
+      document.getElementById("placeRow").hidden = false;
+      const directions = document.getElementById("directions");
+      directions.href = (typeof e.lat === "number" && typeof e.lon === "number")
+        ? "https://maps.apple.com/?daddr=" + e.lat + "," + e.lon
+        : "https://maps.apple.com/?daddr=" + encodeURIComponent([e.l, e.la].filter(Boolean).join(", "));
+      directions.hidden = false;
+    }
+    if (typeof e.n === "string") {
+      show("note", e.n);
+      document.getElementById("noteRow").hidden = false;
+    }
+    if (Array.isArray(e.a) && e.a.length) {
+      const list = document.getElementById("actionables");
+      e.a.filter(x => typeof x === "string").forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+      document.getElementById("actionablesBox").hidden = false;
+    }
+    // Links to the same site don't open apps, so this uses Planna's own link instead.
+    document.getElementById("open").href = "planna://invite#" + fragment;
+    if (APP_STORE_URL) {
+      const store = document.getElementById("store");
+      store.href = APP_STORE_URL;
+      store.textContent = "Get Planna on the App Store";
+    }
+    document.getElementById("invite").hidden = false;
+  } catch (_) {
+    document.getElementById("broken").hidden = false;
+  }
+</script>
+</body>
+</html>
