@@ -6,11 +6,14 @@
   <title>You're invited · Planna</title>
   <meta name="description" content="You've been invited to an event on Planna.">
   <meta name="robots" content="noindex">
-  <!-- Link previews (Messages and others). The event itself is never sent to this site. -->
-  <meta property="og:title" content="You're invited 📅">
-  <meta property="og:description" content="Tap to see the event and add it to your day in Planna.">
-  <meta property="og:image" content="https://getplanna.app/icon.png">
+  <!-- Link previews (Messages and others). With no og:image, Messages shows a compact
+       card: the sharp app icon below beside the title. The event itself is never sent here. -->
+  <meta property="og:title" content="You're invited on Planna">
+  <meta property="og:description" content="See the event and add it to your day.">
   <meta property="og:site_name" content="Planna">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
   <link rel="stylesheet" href="../style.css">
   <style>
     .card { background: #fff; border: 1px solid #E3E8E6; border-radius: 16px; padding: 20px; margin: 20px 0; }
@@ -27,7 +30,7 @@
 </head>
 <body>
 <main>
-  <header><img src="../icon.png" alt=""><span>Planna</span></header>
+  <header><img src="../icon-512.png" alt=""><span>Planna</span></header>
 
   <section id="invite" hidden>
     <h1>You're invited</h1>
