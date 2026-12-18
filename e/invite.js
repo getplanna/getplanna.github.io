@@ -1,7 +1,7 @@
   // The event travels in the part of the link after "#", which browsers never send to a
   // server. It's read and shown right here on the device; nothing is stored or tracked.
   // Everything is shown with textContent, never as HTML.
-  const APP_STORE_URL = ""; // Set once Planna is on the App Store.
+  const APP_STORE_URL = "https://apps.apple.com/app/id6847947000";
 
   function decode(fragment) {
     let base64 = fragment.replace(/-/g, "+").replace(/_/g, "/");
