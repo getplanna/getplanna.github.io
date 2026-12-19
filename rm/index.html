@@ -13,7 +13,7 @@
   <link rel="icon" href="https://getplanna.app/favicon.png">
   <meta name="twitter:card" content="summary">
   <!-- Backup if scripts are off: move on after a moment. -->
-  <meta http-equiv="refresh" content="2; url=https://apps.apple.com/app/apple-store/id6847947000?pt=129961833&amp;ct=missionary&amp;mt=8">
+  <noscript><meta http-equiv="refresh" content="1; url=https://apps.apple.com/app/apple-store/id6847947000?pt=129961833&amp;ct=missionary&amp;mt=8"></noscript>
 </head>
 <body>
   <style>
@@ -35,8 +35,17 @@
     <a class="get" href="https://apps.apple.com/app/apple-store/id6847947000?pt=129961833&amp;ct=missionary&amp;mt=8">Get Planna on the App Store</a>
     <p class="free">Free on iPhone · Opening the App Store…</p>
   </div>
-  <!-- Draws the page first (so it's never a blank screen behind iOS's "Open in App Store?"),
-       then moves on. -->
-  <script>setTimeout(function () { location.replace("https://apps.apple.com/app/apple-store/id6847947000?pt=129961833&ct=missionary&mt=8"); }, 500);</script>
+  <!-- On iPhone and iPad: draw this page first, then open the App Store app itself
+       (itms-apps://), so this page stays behind it instead of Apple's blank web page.
+       On a computer, stay here: Planna is for iPhone, and the button still links to the store. -->
+  <script>
+    var iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (iOS) {
+      setTimeout(function () { location.href = "itms-apps://apps.apple.com/app/apple-store/id6847947000?pt=129961833&ct=missionary&mt=8"; }, 400);
+    } else {
+      document.querySelector(".free").textContent = "Free on iPhone · Open this link on your iPhone to download";
+    }
+  </script>
 </body>
 </html>
